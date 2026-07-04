@@ -1,0 +1,14 @@
+Debug/
+Release/
+.metadata/
+.cubeide-workspace/
+
+*.bin
+*.cyclo
+*.d
+*.elf
+*.hex
+*.list
+*.map
+*.o
+*.su

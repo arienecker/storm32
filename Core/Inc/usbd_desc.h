@@ -1,0 +1,18 @@
+#ifndef USBD_DESC_H
+#define USBD_DESC_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include "usbd_def.h"
+
+#define DEVICE_FS 0U
+
+extern USBD_DescriptorsTypeDef FS_Desc;
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* USBD_DESC_H */
