@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "STorM32 BGC v130-eagle-import") (type "KiCad") (uri "${KIPRJMOD}/STorM32 BGC v130-eagle-import.kicad_sym") (options "") (descr ""))
+)

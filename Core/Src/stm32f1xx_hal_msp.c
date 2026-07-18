@@ -109,7 +109,18 @@ void HAL_ADC_MspDeInit(ADC_HandleTypeDef* hadc)
 void HAL_I2C_MspInit(I2C_HandleTypeDef* hi2c)
 {
   GPIO_InitTypeDef GPIO_InitStruct = {0};
-  if (hi2c->Instance == I2C2)
+  if (hi2c->Instance == I2C1)
+  {
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    __HAL_RCC_I2C1_CLK_ENABLE();
+
+    GPIO_InitStruct.Pin = AS5600_SCL_Pin | AS5600_SDA_Pin;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+  }
+  else if (hi2c->Instance == I2C2)
   {
     __HAL_RCC_GPIOB_CLK_ENABLE();
     __HAL_RCC_I2C2_CLK_ENABLE();
@@ -124,7 +135,12 @@ void HAL_I2C_MspInit(I2C_HandleTypeDef* hi2c)
 
 void HAL_I2C_MspDeInit(I2C_HandleTypeDef* hi2c)
 {
-  if (hi2c->Instance == I2C2)
+  if (hi2c->Instance == I2C1)
+  {
+    __HAL_RCC_I2C1_CLK_DISABLE();
+    HAL_GPIO_DeInit(GPIOB, AS5600_SCL_Pin | AS5600_SDA_Pin);
+  }
+  else if (hi2c->Instance == I2C2)
   {
     __HAL_RCC_I2C2_CLK_DISABLE();
     HAL_GPIO_DeInit(GPIOB, MPU6050_SCL_Pin | MPU6050_SDA_Pin);

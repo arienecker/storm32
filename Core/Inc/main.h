@@ -71,6 +71,10 @@ void Error_Handler(void);
 #define MOT0_PHASE_B_GPIO_Port GPIOB
 #define MOT0_PHASE_A_Pin GPIO_PIN_1
 #define MOT0_PHASE_A_GPIO_Port GPIOB
+#define AS5600_SCL_Pin GPIO_PIN_6
+#define AS5600_SCL_GPIO_Port GPIOB
+#define AS5600_SDA_Pin GPIO_PIN_7
+#define AS5600_SDA_GPIO_Port GPIOB
 #define MPU6050_SCL_Pin GPIO_PIN_10
 #define MPU6050_SCL_GPIO_Port GPIOB
 #define MPU6050_SDA_Pin GPIO_PIN_11

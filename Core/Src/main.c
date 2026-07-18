@@ -21,6 +21,7 @@
 
 /* Private variables ---------------------------------------------------------*/
 ADC_HandleTypeDef hadc1;
+I2C_HandleTypeDef hi2c1;
 I2C_HandleTypeDef hi2c2;
 TIM_HandleTypeDef htim3;
 
@@ -28,6 +29,7 @@ TIM_HandleTypeDef htim3;
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_ADC1_Init(void);
+static void MX_I2C1_Init(void);
 static void MX_I2C2_Init(void);
 static void MX_TIM3_Init(void);
 
@@ -38,6 +40,7 @@ int main(void)
 
   MX_GPIO_Init();
   MX_ADC1_Init();
+  MX_I2C1_Init();
   MX_I2C2_Init();
   MX_TIM3_Init();
   MX_USB_DEVICE_Init();
@@ -68,17 +71,25 @@ int main(void)
 
       if ((mpu_addr != 0U) && (Mpu6050_ReadWhoAmI(mpu_addr, &who_am_i) == HAL_OK))
       {
-        Diag_Printf("storm32 bringup uptime_ms=%lu mpu=0x%02X mpu_whoami=0x%02X vbat_raw=%u vbat_mv=%u button=%u mot0=%s mot0_run=%u mot0_pwm_hz=%lu mot0_limit_mv=%u\r\n",
+        Diag_Printf("storm32 bringup uptime_ms=%lu mpu=0x%02X mpu_whoami=0x%02X vbat_raw=%u vbat_mv=%u button=%u mot0=%s mot0_run=%u mot0_pwm_hz=%lu mot0_limit_mv=%u as5600=%u as5600_status=0x%02X as5600_raw=%u mot0_angle_mrad=%ld mot0_vel_mrad_s=%ld mot0_pp=%u mot0_pp_est_milli=%lu mot0_zero_mrad=%ld mot0_dir=%d\r\n",
                     now_ms, mpu_addr, who_am_i, vbat_raw, vbat_mv, button,
                     Mot0_StateText(), Mot0_IsRunning(), Mot0_PwmFrequencyHz(),
-                    Mot0_VoltageLimitMillivolts());
+                    Mot0_VoltageLimitMillivolts(), Mot0_As5600Present(),
+                    Mot0_As5600Status(), Mot0_As5600Raw(), Mot0_AngleMillirad(),
+                    Mot0_VelocityMilliradPerSec(), Mot0_PolePairs(),
+                    Mot0_PolePairEstimateMilli(), Mot0_ZeroElectricMillirad(),
+                    Mot0_SensorDirection());
       }
       else
       {
-        Diag_Printf("storm32 bringup uptime_ms=%lu mpu=missing vbat_raw=%u vbat_mv=%u button=%u mot0=%s mot0_run=%u mot0_pwm_hz=%lu mot0_limit_mv=%u\r\n",
+        Diag_Printf("storm32 bringup uptime_ms=%lu mpu=missing vbat_raw=%u vbat_mv=%u button=%u mot0=%s mot0_run=%u mot0_pwm_hz=%lu mot0_limit_mv=%u as5600=%u as5600_status=0x%02X as5600_raw=%u mot0_angle_mrad=%ld mot0_vel_mrad_s=%ld mot0_pp=%u mot0_pp_est_milli=%lu mot0_zero_mrad=%ld mot0_dir=%d\r\n",
                     now_ms, vbat_raw, vbat_mv, button,
                     Mot0_StateText(), Mot0_IsRunning(), Mot0_PwmFrequencyHz(),
-                    Mot0_VoltageLimitMillivolts());
+                    Mot0_VoltageLimitMillivolts(), Mot0_As5600Present(),
+                    Mot0_As5600Status(), Mot0_As5600Raw(), Mot0_AngleMillirad(),
+                    Mot0_VelocityMilliradPerSec(), Mot0_PolePairs(),
+                    Mot0_PolePairEstimateMilli(), Mot0_ZeroElectricMillirad(),
+                    Mot0_SensorDirection());
       }
     }
   }
@@ -165,6 +176,23 @@ static void MX_I2C2_Init(void)
   hi2c2.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
   hi2c2.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
   if (HAL_I2C_Init(&hi2c2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+}
+
+static void MX_I2C1_Init(void)
+{
+  hi2c1.Instance = I2C1;
+  hi2c1.Init.ClockSpeed = 100000;
+  hi2c1.Init.DutyCycle = I2C_DUTYCYCLE_2;
+  hi2c1.Init.OwnAddress1 = 0;
+  hi2c1.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
+  hi2c1.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
+  hi2c1.Init.OwnAddress2 = 0;
+  hi2c1.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
+  hi2c1.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
+  if (HAL_I2C_Init(&hi2c1) != HAL_OK)
   {
     Error_Handler();
   }

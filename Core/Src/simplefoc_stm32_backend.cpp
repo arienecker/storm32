@@ -37,7 +37,18 @@ void _delay(unsigned long ms)
 
 unsigned long _micros()
 {
-  return HAL_GetTick() * 1000UL;
+  uint32_t ticks_per_us = SystemCoreClock / 1000000UL;
+  uint32_t tick_ms;
+  uint32_t systick_val;
+
+  do
+  {
+    tick_ms = HAL_GetTick();
+    systick_val = SysTick->VAL;
+  } while (tick_ms != HAL_GetTick());
+
+  return (tick_ms * 1000UL)
+       + ((SysTick->LOAD + 1UL - systick_val) / ticks_per_us);
 }
 
 void *_configure1PWM(long pwm_frequency, const int pinA)
